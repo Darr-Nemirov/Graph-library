@@ -6,10 +6,11 @@
 
 //-----------------------------------------------------------------//
 typedef enum {
-    OK               = 0,   // Ошибок нет
-    ERR_MEMORY       = 1,   // Ошибка выделения памяти
-    ERR_NULL_POINTER = 2,   // Ошибка передачи пустого указателя
-    ERR_INPUT        = 3    // Ошибка ввода
+    OK                = 0,   // Ошибок нет
+    ERR_MEMORY        = 1,   // Ошибка выделения памяти
+    ERR_NULL_POINTER  = 2,   // Ошибка передачи пустого указателя
+    ERR_INPUT         = 3,   // Ошибка ввода
+    ERR_VERTEX_REPEAT = 4    // Ввод повторяющейся вершины
 } ErrorCode;
 
 //-----------------------------------------------------------------//
@@ -23,7 +24,9 @@ struct graph
 };
 
 //-----------------------------------------------------------------//
-graph_t* graph_create(void)   // Функция создания графа
+// Функция создания графа //
+//-----------------------------------------------------------------//
+graph_t* graph_create(void)
 {   
     graph_t* grph = NULL;
     grph = malloc(sizeof(graph_t));    // Выделяем память под граф
@@ -70,6 +73,85 @@ graph_t* graph_create(void)   // Функция создания графа
     }
 
     return grph;
+}
+
+//-----------------------------------------------------------------//
+// Функция добавления вершины графа //
+//-----------------------------------------------------------------//
+ErrorCode graph_add_vertex(graph_t* grph,
+                          int vertex_id, 
+                          ErrorCode *err)
+{   
+    ErrorCode result = OK;
+
+    if (grph == NULL) {
+        result = ERR_NULL_POINTER;
+        if (err) *err = result;
+    }
+    
+    if (err != NULL && grph != NULL && result == OK) {
+
+        if (result == OK) {
+            for (size_t vert = 0; vert < grph->count_vertex && result == OK; vert++)
+                if (grph->vertices[vert] == vertex_id) 
+                    result = ERR_VERTEX_REPEAT; 
+        }
+        
+        if ((result == OK) && (grph->count_vertex >= grph->capacity)) {
+            size_t new_capacity = grph->capacity * 2;
+    
+            // Расширяем массив вершин
+            int* new_vertices = realloc(grph->vertices, new_capacity * sizeof(int));
+            if (new_vertices == NULL)
+                result = ERR_MEMORY;
+            else 
+                grph->vertices = new_vertices;
+    
+            // Расширяем массив указателей на списки соседей
+            if (result == OK) {
+                int** new_adj = realloc(grph->adjacency_list, new_capacity * sizeof(int*));
+                if (new_adj == NULL) {
+                    result = ERR_MEMORY;
+                }
+                else
+                    grph->adjacency_list = new_adj;
+            }
+    
+            // Расширяем массив степеней
+            if (result == OK) {
+                size_t* new_degrees = realloc(grph->degrees, new_capacity * sizeof(size_t));
+                if (new_degrees == NULL) {
+                    result = ERR_MEMORY;
+                }
+                else
+                    grph->degrees = new_degrees;
+            }
+    
+            if (result == OK) {
+                // Инициализируем новые элементы (от старой capacity до новой)
+                for (size_t vert = grph->capacity; vert < new_capacity; vert++) {
+                    grph->adjacency_list[vert] = NULL;
+                    grph->degrees[vert] = 0;
+                }
+                
+                grph->capacity = new_capacity;
+            }
+        }
+    
+        if (result == OK) {
+            grph->vertices[grph->count_vertex] = vertex_id;    // Добавляем вершину в конец массива
+    
+            // У новой вершины пока нет соседей
+            grph->adjacency_list[grph->count_vertex] = NULL;
+            grph->degrees[grph->count_vertex] = 0;
+        
+            grph->count_vertex++;   // Увеличиваем счётчик
+        }
+    }
+    
+    if (err) *err = result;
+    return result;
+
 }
 
 //-----------------------------------------------------------------//
