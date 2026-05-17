@@ -5,15 +5,6 @@
 #define BASIC_CAPACITY 10
 
 //-----------------------------------------------------------------//
-typedef enum {
-    OK                = 0,   // Ошибок нет
-    ERR_MEMORY        = 1,   // Ошибка выделения памяти
-    ERR_NULL_POINTER  = 2,   // Ошибка передачи пустого указателя
-    ERR_INPUT         = 3,   // Ошибка ввода
-    ERR_VERTEX_REPEAT = 4    // Ввод повторяющейся вершины
-} ErrorCode;
-
-//-----------------------------------------------------------------//
 struct graph
 {
     int** adjacency_list;   // как хранятся связи между вершинами
@@ -110,9 +101,8 @@ ErrorCode graph_add_vertex(graph_t* grph,
             // Расширяем массив указателей на списки соседей
             if (result == OK) {
                 int** new_adj = realloc(grph->adjacency_list, new_capacity * sizeof(int*));
-                if (new_adj == NULL) {
+                if (new_adj == NULL)
                     result = ERR_MEMORY;
-                }
                 else
                     grph->adjacency_list = new_adj;
             }
@@ -120,9 +110,8 @@ ErrorCode graph_add_vertex(graph_t* grph,
             // Расширяем массив степеней
             if (result == OK) {
                 size_t* new_degrees = realloc(grph->degrees, new_capacity * sizeof(size_t));
-                if (new_degrees == NULL) {
+                if (new_degrees == NULL)
                     result = ERR_MEMORY;
-                }
                 else
                     grph->degrees = new_degrees;
             }
@@ -133,7 +122,6 @@ ErrorCode graph_add_vertex(graph_t* grph,
                     grph->adjacency_list[vert] = NULL;
                     grph->degrees[vert] = 0;
                 }
-                
                 grph->capacity = new_capacity;
             }
         }
@@ -151,7 +139,6 @@ ErrorCode graph_add_vertex(graph_t* grph,
     
     if (err) *err = result;
     return result;
-
 }
 
 //-----------------------------------------------------------------//

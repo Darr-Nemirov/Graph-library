@@ -2,6 +2,18 @@
 #define GRAPH_H
 #include <stddef.h>
 
+
+/**
+ * @brief Коды ошибок библиотеки
+ */
+typedef enum {
+    OK = 0,                 ///< Успех
+    ERR_NULL_POINTER = 1,   ///< Передан NULL-указатель
+    ERR_VERTEX_REPEAT = 2,  ///< Вершина уже существует
+    ERR_MEMORY = 3          ///< Ошибка выделения памяти
+} ErrorCode;
+
+
 /**
  * @brief Непрозрачный тип графа (структура определена в graph.c)
  */
@@ -25,6 +37,11 @@ graph_t* graph_create(void);     // Функция создания графа
 ErrorCode graph_add_vertex(graph_t* grph, int vertex_id, ErrorCode *err);
 
 
-void graph_free(graph_t* gh);    // Функция уничтожения графа
+/**
+ * @brief Уничтожает граф и освобождает память
+ * @param gh указатель на граф
+ */
+void graph_free(graph_t* gh);
+
 
 #endif
