@@ -2,8 +2,15 @@
 #define GRAPH_H
 #include <stddef.h>
 
-typedef struct graph graph_t;    // Пользователь будет видеть только тип
+/**
+ * @brief Непрозрачный тип графа (структура определена в graph.c)
+ */
+typedef struct graph graph_t;
 
+/**
+ * @brief Создаёт новый пустой граф
+ * @return указатель на граф или NULL при ошибке
+ */
 graph_t* graph_create(void);     // Функция создания графа
 
 void graph_free(graph_t* gh);    // Функция уничтожения графа
