@@ -7,11 +7,11 @@
 //-----------------------------------------------------------------//
 struct graph
 {
-    int** adjacency_list;   // как хранятся связи между вершинами
-    int* vertices;          // список вершин (указатель на int) — это адрес, откуда начинается массив
-    size_t* degrees;        // степени вершин (сколько соседей в каждом списке)
-    size_t count_vertex;    // сколько вершин
-    size_t capacity;        // на сколько вершин выделено памяти
+    int**   adjacency_list;  // как хранятся связи между вершинами
+    int*    vertices;        // список вершин (указатель на int) — это адрес, откуда начинается массив
+    size_t* degrees;         // степени вершин (сколько соседей в каждом списке)
+    size_t  count_vertex;    // сколько вершин
+    size_t  capacity;        // на сколько вершин выделено памяти
 };
 
 //-----------------------------------------------------------------//
@@ -20,7 +20,7 @@ struct graph
 graph_t* graph_create(void)
 {   
     graph_t* grph = NULL;
-    grph = malloc(sizeof(graph_t));    // Выделяем память под граф
+             grph = malloc(sizeof(graph_t));    // Выделяем память под граф
     if (grph != NULL) {
 
         grph->vertices = malloc(BASIC_CAPACITY * sizeof(int));  // Выделение памяти под все вершины
@@ -54,7 +54,7 @@ graph_t* graph_create(void)
 
         // Инициализация полей
         grph->count_vertex = 0;
-        grph->capacity = BASIC_CAPACITY;
+        grph->capacity     = BASIC_CAPACITY;
 
         // Инициализация списков смежности как NULL (пока нет соседей)
         for (size_t list = 0; list< BASIC_CAPACITY; list++) {
@@ -69,9 +69,9 @@ graph_t* graph_create(void)
 //-----------------------------------------------------------------//
 // Функция добавления вершины графа //
 //-----------------------------------------------------------------//
-ErrorCode graph_add_vertex(graph_t* grph,
-                          int vertex_id, 
-                          ErrorCode *err)
+ErrorCode graph_add_vertex(graph_t   *grph,
+                           int        vertex_id, 
+                           ErrorCode *err)
 {   
     ErrorCode result = OK;
 
@@ -142,7 +142,25 @@ ErrorCode graph_add_vertex(graph_t* grph,
 }
 
 //-----------------------------------------------------------------//
-void graph_free(graph_t* gh)    // Функция уничтожения графа
+// Функция уничтожения графа //
+//-----------------------------------------------------------------//
+void graph_free(graph_t** grph)
 {
+    if (grph != NULL && *grph != NULL) {
 
+        graph_t* gr = *grph;  // локальная переменная для удобства
+
+        // Освобождаем списки смежности
+        for (size_t list = 0; list < gr->capacity; list++) {
+            if (gr->adjacency_list[list] != NULL) 
+                free(gr->adjacency_list[list]);
+        }
+        
+        free(gr->adjacency_list);
+        free(gr->vertices);
+        free(gr->degrees);
+        free(gr);
+
+        *grph = NULL;
+    }
 }

@@ -39,9 +39,9 @@ ErrorCode graph_add_vertex(graph_t* grph, int vertex_id, ErrorCode *err);
 
 /**
  * @brief Уничтожает граф и освобождает память
- * @param gh указатель на граф
+ * @param grph указатель на граф
  */
-void graph_free(graph_t* gh);
+void graph_free(graph_t** grph);
 
 
 #endif
