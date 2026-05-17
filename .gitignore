@@ -4,3 +4,24 @@ __pycache__/
 docs/html/
 docs/latex/
 build/
+
+# Исполняемые файлы
+app/demo
+tests/test_*
+*.exe
+
+# Python
+*.pyc
+*.pyo
+
+# Временные файлы
+*.tmp
+*.swp
+*.swo
+
+# Отчёты анализов (если будут)
+reports/*.xml
+reports/*.txt
+
+# VS Code (если не хочешь делиться настройками)
+.vscode/
