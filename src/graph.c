@@ -141,6 +141,99 @@ ErrorCode graph_add_vertex(graph_t   *grph,
     return result;
 }
 
+
+//-----------------------------------------------------------------//
+// Основная функция добавления соседних вершин (ребер) //
+//-----------------------------------------------------------------//
+ErrorCode graph_add_edge(graph_t   *grph, 
+                         int        vertex1, 
+                         int        vertex2, 
+                         ErrorCode *err)
+{
+    ErrorCode result = OK;
+
+    if (grph == NULL) {
+        result = ERR_NULL_POINTER;
+        if (err) *err = result;
+    }
+
+    if (err != NULL && grph != NULL && result == OK) {
+
+        // Поиск индексов вершин
+        size_t index1 = (size_t)-1;
+        size_t index2 = (size_t)-1;
+
+        for (size_t vert = 0; vert < grph->count_vertex; vert++) {
+            if (grph->vertices[vert] == vertex1) index1 = vert;
+            if (grph->vertices[vert] == vertex2) index2 = vert;
+        }
+
+        // Проверка поиска вершины
+        if (index1 == (size_t)-1 || index2 == (size_t)-1)
+            result = ERR_VERTEX_NOT_FOUND;
+        
+        // Проверка, не пытаемся ли соединить вершину с самой собой
+        if (result == OK && vertex1 == vertex2) 
+            result = ERR_SELF_LOOP;
+        
+        // Проверка, что ребро уже не существует
+        if (result == OK) {
+            char edge_exists = 0;
+            for (size_t degree = 0; degree < grph->degrees[index1] && 
+                                    edge_exists == 0; degree++) {
+                if (grph->adjacency_list[index1][degree] == (int)index2)
+                    edge_exists = 1;
+            }
+
+            if (edge_exists)
+                result = ERR_EDGE_EXISTS;
+            else {
+                result = add_neighbor(grph, index1, index2);
+
+                if (result == OK) 
+                    result = add_neighbor(grph, index2, index1);
+            }
+        }        
+    }
+
+    if (err) *err = result;
+    return result;
+}
+
+
+//-----------------------------------------------------------------//
+// Вспомогательная функция добавления соседних вершин (ребер) //
+//-----------------------------------------------------------------//
+static ErrorCode add_neighbor(graph_t   *grph, 
+                              size_t     from, 
+                              size_t     to)
+{
+    ErrorCode result = OK;
+
+    if (grph == NULL) 
+        result = ERR_NULL_POINTER;
+
+    if (grph != NULL && result == OK && 
+       (from >= grph->count_vertex || to >= grph->count_vertex))
+           result = ERR_EDGE_INVALID_INDEX;
+
+    if (grph != NULL && result == OK) {
+        size_t new_degree = grph->degrees[from] + 1;
+        
+        int* new_neighbors = realloc(grph->adjacency_list[from], new_degree * sizeof(int));
+        if (new_neighbors == NULL)
+            result = ERR_MEMORY;
+        
+        if (result == OK) {
+            grph->adjacency_list[from] = new_neighbors;
+            grph->adjacency_list[from][grph->degrees[from]] = (int)to;
+            grph->degrees[from] = new_degree;
+        }
+    }
+
+    return result;
+}
+
 //-----------------------------------------------------------------//
 // Функция уничтожения графа //
 //-----------------------------------------------------------------//

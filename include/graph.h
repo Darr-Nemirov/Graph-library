@@ -7,10 +7,14 @@
  * @brief Коды ошибок библиотеки
  */
 typedef enum {
-    OK = 0,                 ///< Успех
-    ERR_NULL_POINTER = 1,   ///< Передан NULL-указатель
-    ERR_VERTEX_REPEAT = 2,  ///< Вершина уже существует
-    ERR_MEMORY = 3          ///< Ошибка выделения памяти
+    OK = 0,                           ///< Нет ошибок
+    ERR_NULL_POINTER          = 1,    ///< Ошибка пустого указателя
+    ERR_VERTEX_REPEAT         = 2,    ///< Ошибка существования вершины
+    ERR_MEMORY                = 3,    ///< Ошибка выделения памяти
+    ERR_VERTEX_NOT_FOUND      = 4,    ///< Ошибка поиска вершины графа
+    ERR_SELF_LOOP             = 5,    ///< Ошибка зацикливания вершины
+    ERR_EDGE_EXISTS           = 6,    ///< Ошибка уже существующего ребра
+    ERR_EDGE_INVALID_INDEX    = 7     ///< Ошибка диапазона ребра
 } ErrorCode;
 
 
@@ -36,6 +40,26 @@ graph_t* graph_create(void);     // Функция создания графа
  */
 ErrorCode graph_add_vertex(graph_t* grph, int vertex_id, ErrorCode *err);
 
+
+/**
+ * @brief Добавляет ребро в граф
+ * @param grph указатель на граф
+ * @param vertex1 первая вершина
+ * @param vertex2 вторая вершина
+ * @param err указатель на код ошибки (может быть NULL)
+ * @return код ошибки
+ */
+ErrorCode graph_add_edge(graph_t* grph, int vertex1, int vertex2, ErrorCode *err);
+
+
+/**
+ * @brief Вспомогательная функция добавления ребра в граф
+ * @param grph указатель на граф
+ * @param from начало
+ * @param to конец
+ * @return код ошибки
+ */
+static ErrorCode add_neighbor(graph_t* grph, size_t from, size_t to);
 
 /**
  * @brief Уничтожает граф и освобождает память
