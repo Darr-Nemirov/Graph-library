@@ -14,7 +14,8 @@ typedef enum {
     ERR_VERTEX_NOT_FOUND      = 4,    ///< Ошибка поиска вершины графа
     ERR_SELF_LOOP             = 5,    ///< Ошибка зацикливания вершины
     ERR_EDGE_EXISTS           = 6,    ///< Ошибка уже существующего ребра
-    ERR_EDGE_INVALID_INDEX    = 7     ///< Ошибка диапазона ребра
+    ERR_EDGE_INVALID_INDEX    = 7,    ///< Ошибка диапазона ребра
+    ERR_EDGE_NOT_FOUND        = 8     ///< Ошибка поиска ребра графа
 } ErrorCode;
 
 
@@ -53,13 +54,15 @@ ErrorCode graph_add_edge(graph_t* grph, int vertex1, int vertex2, ErrorCode *err
 
 
 /**
- * @brief Вспомогательная функция добавления ребра в граф
+ * @brief Удаляет ребро из графа
  * @param grph указатель на граф
- * @param from начало
- * @param to конец
+ * @param vertex1 первая вершина
+ * @param vertex2 вторая вершина
+ * @param err указатель на код ошибки (может быть NULL)
  * @return код ошибки
  */
-static ErrorCode add_neighbor(graph_t* grph, size_t from, size_t to);
+ErrorCode graph_remove_edge(graph_t* grph, int vertex1, int vertex2, ErrorCode* err);
+
 
 /**
  * @brief Уничтожает граф и освобождает память

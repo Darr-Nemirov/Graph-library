@@ -14,6 +14,13 @@ struct graph
     size_t  capacity;        // на сколько вершин выделено памяти
 };
 
+
+//-----------------------------------------------------------------//
+// Прототипы статических функций //
+//-----------------------------------------------------------------//
+static ErrorCode add_neighbor(graph_t* grph, size_t from, size_t to);
+static ErrorCode remove_neighbor(graph_t* grph, size_t from, size_t to);
+
 //-----------------------------------------------------------------//
 // Функция создания графа //
 //-----------------------------------------------------------------//
@@ -202,7 +209,7 @@ ErrorCode graph_add_edge(graph_t   *grph,
 
 
 //-----------------------------------------------------------------//
-// Вспомогательная функция добавления соседних вершин (ребер) //
+// Вспомогательная функция добавления соседних вершин (ребер) // 
 //-----------------------------------------------------------------//
 static ErrorCode add_neighbor(graph_t   *grph, 
                               size_t     from, 
@@ -233,6 +240,87 @@ static ErrorCode add_neighbor(graph_t   *grph,
 
     return result;
 }
+
+
+//-----------------------------------------------------------------//
+// Основная функция удаления соседних вершин (ребер) //
+//-----------------------------------------------------------------//
+ErrorCode graph_remove_edge(graph_t   *grph, 
+                            int        vertex1, 
+                            int        vertex2, 
+                            ErrorCode *err)
+{
+    ErrorCode result = OK;
+
+    if (grph == NULL) {
+        result = ERR_NULL_POINTER;
+        if (err) *err = result;
+    }
+
+    if (err != NULL && grph != NULL && result == OK) {
+
+        // Поиск индексов вершин
+        size_t index1 = (size_t)-1;
+        size_t index2 = (size_t)-1;
+
+        for (size_t vert = 0; vert < grph->count_vertex; vert++) {
+            if (grph->vertices[vert] == vertex1) index1 = vert;
+            if (grph->vertices[vert] == vertex2) index2 = vert;
+        }
+
+        // Проверка поиска вершины
+        if (index1 == (size_t)-1 || index2 == (size_t)-1)
+            result = ERR_VERTEX_NOT_FOUND;
+
+        // Удаляем ребро в обе стороны
+        if (result == OK)
+            result = remove_neighbor(grph, index1, index2);
+        
+        if (result == OK)
+            result = remove_neighbor(grph, index2, index1);
+    }
+
+    if (err) *err = result;
+    return result;
+}
+
+
+//-----------------------------------------------------------------//
+// Вспомогательная функция удаления соседних вершин (ребер) //
+//-----------------------------------------------------------------//
+static ErrorCode remove_neighbor(graph_t *grph, 
+                                 size_t   from, 
+                                 size_t   to)
+{
+    ErrorCode result = OK;
+
+    if (grph == NULL) 
+        result = ERR_NULL_POINTER;
+
+    if (grph != NULL && result == OK &&
+       (from >= grph->count_vertex || to >= grph->count_vertex))
+       result = ERR_EDGE_INVALID_INDEX;
+    
+    if (grph != NULL && result == OK) {
+        size_t pos = (size_t)-1;
+        for (size_t degree = 0; degree < grph->degrees[from]; degree++) {
+            if (pos == (size_t)-1 && grph->adjacency_list[from][degree] == (int)to)
+                pos = degree;
+        }
+        
+        if (pos == (size_t)-1)
+            result = ERR_EDGE_NOT_FOUND;
+        
+        if (result == OK) {
+            size_t last = grph->degrees[from] - 1;
+            grph->adjacency_list[from][pos] = grph->adjacency_list[from][last];
+            grph->degrees[from]--;
+        }
+    }
+
+    return result;
+}
+
 
 //-----------------------------------------------------------------//
 // Функция уничтожения графа //
