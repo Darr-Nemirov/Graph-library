@@ -87,15 +87,13 @@ ErrorCode graph_add_vertex(graph_t   *grph,
         if (err) *err = result;
     }
     
-    if (err != NULL && grph != NULL && result == OK) {
+    if (err != NULL && result == OK) {
 
-        if (result == OK) {
-            for (size_t vert = 0; vert < grph->count_vertex && result == OK; vert++)
-                if (grph->vertices[vert] == vertex_id) 
-                    result = ERR_VERTEX_REPEAT; 
-        }
+        for (size_t vert = 0; vert < grph->count_vertex && result == OK; vert++)
+            if (grph->vertices[vert] == vertex_id) 
+                result = ERR_VERTEX_REPEAT; 
         
-        if ((result == OK) && (grph->count_vertex >= grph->capacity)) {
+        if (result == OK && grph->count_vertex >= grph->capacity) {
             size_t new_capacity = grph->capacity * 2;
     
             // Расширяем массив вершин
@@ -164,7 +162,7 @@ ErrorCode graph_add_edge(graph_t   *grph,
         if (err) *err = result;
     }
 
-    if (err != NULL && grph != NULL && result == OK) {
+    if (err != NULL && result == OK) {
 
         // Поиск индексов вершин
         size_t index1 = (size_t)-1;
@@ -220,11 +218,11 @@ static ErrorCode add_neighbor(graph_t   *grph,
     if (grph == NULL) 
         result = ERR_NULL_POINTER;
 
-    if (grph != NULL && result == OK && 
+    if (result == OK && 
        (from >= grph->count_vertex || to >= grph->count_vertex))
            result = ERR_EDGE_INVALID_INDEX;
 
-    if (grph != NULL && result == OK) {
+    if (result == OK) {
         size_t new_degree = grph->degrees[from] + 1;
         
         int* new_neighbors = realloc(grph->adjacency_list[from], new_degree * sizeof(int));
@@ -257,7 +255,7 @@ ErrorCode graph_remove_edge(graph_t   *grph,
         if (err) *err = result;
     }
 
-    if (err != NULL && grph != NULL && result == OK) {
+    if (err != NULL && result == OK) {
 
         // Поиск индексов вершин
         size_t index1 = (size_t)-1;
@@ -297,11 +295,11 @@ static ErrorCode remove_neighbor(graph_t *grph,
     if (grph == NULL) 
         result = ERR_NULL_POINTER;
 
-    if (grph != NULL && result == OK &&
+    if (result == OK &&
        (from >= grph->count_vertex || to >= grph->count_vertex))
        result = ERR_EDGE_INVALID_INDEX;
     
-    if (grph != NULL && result == OK) {
+    if (result == OK) {
         size_t pos = (size_t)-1;
         for (size_t degree = 0; degree < grph->degrees[from]; degree++) {
             if (pos == (size_t)-1 && grph->adjacency_list[from][degree] == (int)to)
@@ -319,6 +317,53 @@ static ErrorCode remove_neighbor(graph_t *grph,
     }
 
     return result;
+}
+
+
+//-----------------------------------------------------------------//
+// Функция проверки наличия ребра//
+//-----------------------------------------------------------------//
+ErrorCode graph_are_adjacent(const graph_t   *grph,     // Функция не изменяет граф
+                                   int        vertex1, 
+                                   int        vertex2, 
+                                   int       *result, 
+                                   ErrorCode *err)
+{
+    ErrorCode res = OK;
+
+    if (grph   == NULL ||
+        result == NULL) {
+        res = ERR_NULL_POINTER;
+        if (err) *err = res;
+    }
+
+    if (err != NULL && res == OK) {
+
+        // Поиск индексов вершин
+        size_t index1 = (size_t)-1;
+        size_t index2 = (size_t)-1;
+
+        for (size_t i = 0; i < grph->count_vertex; i++) {
+            if (grph->vertices[i] == vertex1) index1 = i;
+            if (grph->vertices[i] == vertex2) index2 = i;
+        }
+
+        if (index1 == (size_t)-1 || index2 == (size_t)-1)
+            res= ERR_VERTEX_NOT_FOUND;
+        
+        // Проверка наличия ребра
+        if (res == OK) {
+            char found = 0;
+            for (size_t degree = 0; degree < grph->degrees[index1] && !found; degree++) {
+                if (grph->adjacency_list[index1][degree] == (int)index2)
+                    found = 1;
+            }
+            *result = found;
+        }
+    }
+
+    if (err) *err = res;
+    return res;
 }
 
 

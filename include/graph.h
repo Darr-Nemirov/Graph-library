@@ -65,6 +65,18 @@ ErrorCode graph_remove_edge(graph_t* grph, int vertex1, int vertex2, ErrorCode* 
 
 
 /**
+ * @brief Проверяет, смежны ли две вершины (есть ли между ними ребро)
+ * @param grph указатель на граф
+ * @param vertex1 первая вершина
+ * @param vertex2 вторая вершина
+ * @param result указатель, куда записать результат (1 — смежны, 0 — нет)
+ * @param err указатель на код ошибки (может быть NULL)
+ * @return код ошибки
+ */
+ErrorCode graph_are_adjacent(const graph_t* grph, int vertex1, int vertex2, int* result, ErrorCode* err);
+
+
+/**
  * @brief Уничтожает граф и освобождает память
  * @param grph указатель на граф
  */
