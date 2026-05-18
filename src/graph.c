@@ -449,6 +449,85 @@ static void depth_first_recursive(const graph_t *grph,
 
 
 //-----------------------------------------------------------------//
+// Функция обхода графа в ширину //
+//-----------------------------------------------------------------//
+ErrorCode graph_breadth_first(const graph_t   *grph, 
+                                    int        start_vertex, 
+                                    int       *visited, 
+                                    size_t     visited_size, 
+                                    ErrorCode *err)
+{
+    ErrorCode res = OK;
+
+    if (grph    == NULL || 
+        visited == NULL) {
+        res = ERR_NULL_POINTER;
+        if (err) *err = res;
+    }
+
+    if (err != NULL && res == OK) {
+
+        // Поиск индекса стартовой вершины
+        size_t start_index = (size_t)-1;
+        for (size_t vert = 0; vert < grph->count_vertex; vert++) {
+            if (grph->vertices[vert] == start_vertex)
+                start_index = vert;
+        }
+
+        if (start_index == (size_t)-1)
+            res = ERR_VERTEX_NOT_FOUND;
+        
+        if (res == OK) {
+            if (visited_size < grph->count_vertex)
+                res = ERR_EDGE_INVALID_INDEX;
+        }
+        
+        if (res == OK) {
+
+            // Обнуляем массив посещений
+            for (size_t vert = 0; vert < grph->count_vertex; vert++)
+                visited[vert] = 0;
+            
+            // Создаём очередь (массив)
+            size_t* queue = (size_t*)malloc(grph->count_vertex * sizeof(size_t));
+            if (queue == NULL)
+                res = ERR_MEMORY;
+            else {
+                size_t front = 0;  // начало очереди
+                size_t rear = 0;   // конец очереди
+                
+                // Начинаем с начальной вершины
+                visited[start_index] = 1;
+                queue[rear++] = start_index;
+                
+                // Обход в ширину
+                while (front < rear) {
+                    size_t current = queue[front++];
+
+                    // Перебираем всех соседей текущей вершины
+                    for (size_t degree = 0; degree < grph->degrees[current]; degree++) {
+
+                        size_t neighbor = (size_t)grph->adjacency_list[current][degree];
+
+                        // Если сосед не посещён
+                        if (visited[neighbor] == 0) {
+                            visited[neighbor] = 1;
+                            queue[rear++] = neighbor;
+                        }
+                    }
+                }
+
+                free(queue);
+            }
+        }
+    }
+
+    if (err) *err = res;
+    return res;
+}
+
+
+//-----------------------------------------------------------------//
 // Функция уничтожения графа //
 //-----------------------------------------------------------------//
 void graph_free(graph_t** grph)
