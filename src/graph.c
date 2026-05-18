@@ -18,8 +18,17 @@ struct graph
 //-----------------------------------------------------------------//
 // Прототипы статических функций //
 //-----------------------------------------------------------------//
-static ErrorCode add_neighbor(graph_t* grph, size_t from, size_t to);
-static ErrorCode remove_neighbor(graph_t* grph, size_t from, size_t to);
+static ErrorCode add_neighbor (graph_t *grph, 
+                               size_t   from, 
+                               size_t   to);
+                               
+static ErrorCode remove_neighbor (graph_t *grph, 
+                                  size_t   from, 
+                                  size_t   to);
+
+static void depth_first_recursive (const graph_t *grph,
+                                         size_t   vertex_index, 
+                                         int     *visited);
 
 //-----------------------------------------------------------------//
 // Функция создания графа //
@@ -364,6 +373,78 @@ ErrorCode graph_are_adjacent(const graph_t   *grph,     // Функция не �
 
     if (err) *err = res;
     return res;
+}
+
+
+//-----------------------------------------------------------------//
+// Функция обхода графа в глубину //
+//-----------------------------------------------------------------//
+ErrorCode graph_depth_first(const graph_t   *grph, 
+                                  int        start_vertex, 
+                                  int       *visited, 
+                                  size_t     visited_size, 
+                                  ErrorCode *err)
+{
+    ErrorCode res = OK;
+
+    if (grph    == NULL || 
+        visited == NULL) {
+        res = ERR_NULL_POINTER;
+        if (err) *err = res;
+    }
+
+    if (err != NULL && res == OK) {
+
+        // Поиск индекса стартовой вершины
+        size_t start_index = (size_t)-1;
+        for (size_t vert = 0; vert < grph->count_vertex; vert++) {
+            if (grph->vertices[vert] == start_vertex)
+                start_index = vert;
+        }
+
+        if (start_index == (size_t)-1)
+            res = ERR_VERTEX_NOT_FOUND;
+        
+        // Проверка размера массива visited
+        if (res == OK) {
+            if (visited_size < grph->count_vertex)
+                res = ERR_EDGE_INVALID_INDEX;
+        }
+
+        if (res == OK) {
+
+            // Обнуляем массив посещений (0 - не посещена)
+            for (size_t vert = 0; vert < grph->count_vertex; vert++)
+                visited[vert] = 0;
+            
+            // Рекурсивный обход
+            depth_first_recursive(grph, start_index, visited);
+        }
+    }
+
+    if (err) *err = res;
+    return res;
+}
+
+
+//-----------------------------------------------------------------//
+// Вспомогательная функция обхода графа в глубину //
+//-----------------------------------------------------------------//
+static void depth_first_recursive(const graph_t *grph, 
+                                        size_t   vertex_index, 
+                                        int     *visited)
+{   
+    // Отмечаем текущую вершину как посещённую
+    visited[vertex_index] = 1;
+        
+    // Перебираем всех соседей
+    for (size_t degree = 0; degree < grph->degrees[vertex_index]; degree++) {
+        size_t neighbor = (size_t)grph->adjacency_list[vertex_index][degree];
+            
+        // Если сосед не посещён — идём в него
+        if (visited[neighbor] == 0)
+            depth_first_recursive(grph, neighbor, visited);
+    }
 }
 
 

@@ -77,6 +77,18 @@ ErrorCode graph_are_adjacent(const graph_t* grph, int vertex1, int vertex2, int*
 
 
 /**
+ * @brief Обход графа в глубину от заданной вершины
+ * @param grph указатель на граф
+ * @param start_vertex начальная вершина
+ * @param visited массив для отметки посещённых вершин
+ * @param visited_size размер массива visited
+ * @param err указатель на код ошибки (может быть NULL)
+ * @return код ошибки
+ */
+ErrorCode graph_depth_first(const graph_t* grph, int start_vertex, int* visited, size_t visited_size, ErrorCode* err);
+
+
+/**
  * @brief Уничтожает граф и освобождает память
  * @param grph указатель на граф
  */
