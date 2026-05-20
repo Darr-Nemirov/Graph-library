@@ -1,0 +1,28 @@
+PROJECT_NAME     = "Graph Library"
+PROJECT_BRIEF    = "Library for undirected graph operations"
+OUTPUT_DIRECTORY = docs
+INPUT            = = include/graph.h src/graph.c README.md
+RECURSIVE        = YES
+FILE_PATTERNS    = *.h *.c
+
+GENERATE_HTML = YES
+HTML_OUTPUT   = html
+
+GENERATE_LATEX = YES
+LATEX_OUTPUT   = latex
+
+USE_MDFILE_AS_MAINPAGE = README.md
+
+EXTRACT_ALL    = YES
+EXTRACT_STATIC = YES
+
+HAVE_DOT = NO
+
+OPTIMIZE_OUTPUT_FOR_C = YES
+
+WARNINGS             = YES
+
+SEARCHENGINE = YES
+
+SOURCE_BROWSER      = YES
+VERBATIM_HEADERS    = YES
