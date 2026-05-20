@@ -1,6 +1,5 @@
 #include "graph.h"
 #include <stdlib.h>
-#include <stdio.h>  // Временно
 
 #define BASIC_CAPACITY 10
 
@@ -18,9 +17,9 @@ struct graph
 //-----------------------------------------------------------------//
 // Прототипы статических функций //
 //-----------------------------------------------------------------//
-static ErrorCode add_neighbor (graph_t *grph, 
-                               size_t   from, 
-                               size_t   to);
+static ErrorCode add_neighbor(graph_t *grph, 
+                              size_t   from, 
+                              size_t   to);
                                
 static ErrorCode remove_neighbor (graph_t *grph, 
                                   size_t   from, 
@@ -37,8 +36,8 @@ graph_t* graph_create(void)
 {   
     graph_t* grph = NULL;
              grph = malloc(sizeof(graph_t));    // Выделяем память под граф
+             
     if (grph != NULL) {
-
         grph->vertices = malloc(BASIC_CAPACITY * sizeof(int));  // Выделение памяти под все вершины
         if (grph->vertices == NULL) {
             free(grph);
@@ -73,7 +72,7 @@ graph_t* graph_create(void)
         grph->capacity     = BASIC_CAPACITY;
 
         // Инициализация списков смежности как NULL (пока нет соседей)
-        for (size_t list = 0; list< BASIC_CAPACITY; list++) {
+        for (size_t list = 0; list < BASIC_CAPACITY; list++) {
             grph->adjacency_list[list] = NULL;
             grph->degrees[list] = 0;
         }
@@ -183,11 +182,12 @@ ErrorCode graph_add_edge(graph_t   *grph,
         }
 
         // Проверка поиска вершины
-        if (index1 == (size_t)-1 || index2 == (size_t)-1)
+        if (index1 == (size_t)-1 || 
+            index2 == (size_t)-1)
             result = ERR_VERTEX_NOT_FOUND;
         
         // Проверка, не пытаемся ли соединить вершину с самой собой
-        if (result == OK && vertex1 == vertex2) 
+        if (vertex1 == vertex2) 
             result = ERR_SELF_LOOP;
         
         // Проверка, что ребро уже не существует
@@ -233,8 +233,9 @@ static ErrorCode add_neighbor(graph_t   *grph,
 
     if (result == OK) {
         size_t new_degree = grph->degrees[from] + 1;
+
+        int* new_neighbors = (int*)realloc(grph->adjacency_list[from], new_degree * sizeof(int));
         
-        int* new_neighbors = realloc(grph->adjacency_list[from], new_degree * sizeof(int));
         if (new_neighbors == NULL)
             result = ERR_MEMORY;
         
@@ -330,7 +331,7 @@ static ErrorCode remove_neighbor(graph_t *grph,
 
 
 //-----------------------------------------------------------------//
-// Функция проверки наличия ребра//
+// Функция проверки наличия ребра //
 //-----------------------------------------------------------------//
 ErrorCode graph_are_adjacent(const graph_t   *grph,     // Функция не изменяет граф
                                    int        vertex1, 

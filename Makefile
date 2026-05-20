@@ -41,4 +41,10 @@ info:
 	@echo "Объектные файлы: $(OBJ)"
 	@echo "Библиотека: $(LIB)"
 
-.PHONY: all clean info test py-test
+# Статический анализ с cppcheck
+analyze:
+	mkdir -p reports
+	cppcheck --enable=all -Iinclude --suppress=missingIncludeSystem --xml src/graph.c include/graph.h 2> reports/cppcheck.xml
+	cppcheck --enable=all -Iinclude --suppress=missingIncludeSystem src/graph.c include/graph.h
+
+.PHONY: all clean info test py-test analyze
