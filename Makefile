@@ -26,10 +26,15 @@ $(LIB): $(OBJ)
 clean:
 	rm -f $(OBJ) $(LIB)
 
+# Запуск C-тестов
+test: $(LIB)
+	$(CC) $(CFLAGS) -L. -Wl,-rpath,. tests/tests_graph.c -lgraph -o tests/test_graph
+	./tests/test_graph
+
 # Показать, что будет собрано
 info:
 	@echo "Исходные файлы: $(SRC)"
 	@echo "Объектные файлы: $(OBJ)"
 	@echo "Библиотека: $(LIB)"
 
-.PHONY: all clean info
+.PHONY: all clean info test
