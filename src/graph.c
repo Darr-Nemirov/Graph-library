@@ -281,11 +281,8 @@ ErrorCode graph_remove_edge(graph_t   *grph,
             result = ERR_VERTEX_NOT_FOUND;
 
         // Удаляем ребро в обе стороны
-        if (result == OK)
-            result = remove_neighbor(grph, index1, index2);
-        
-        if (result == OK)
-            result = remove_neighbor(grph, index2, index1);
+        result = remove_neighbor(grph, index1, index2);
+        result = remove_neighbor(grph, index2, index1);
     }
 
     if (err) *err = result;
@@ -319,11 +316,9 @@ static ErrorCode remove_neighbor(graph_t *grph,
         if (pos == (size_t)-1)
             result = ERR_EDGE_NOT_FOUND;
         
-        if (result == OK) {
-            size_t last = grph->degrees[from] - 1;
-            grph->adjacency_list[from][pos] = grph->adjacency_list[from][last];
-            grph->degrees[from]--;
-        }
+        size_t last = grph->degrees[from] - 1;
+        grph->adjacency_list[from][pos] = grph->adjacency_list[from][last];
+        grph->degrees[from]--;
     }
 
     return result;
@@ -362,14 +357,12 @@ ErrorCode graph_are_adjacent(const graph_t   *grph,     // Функция не �
             res= ERR_VERTEX_NOT_FOUND;
         
         // Проверка наличия ребра
-        if (res == OK) {
-            char found = 0;
-            for (size_t degree = 0; degree < grph->degrees[index1] && !found; degree++) {
-                if (grph->adjacency_list[index1][degree] == (int)index2)
-                    found = 1;
+        char found = 0;
+        for (size_t degree = 0; degree < grph->degrees[index1] && !found; degree++) {
+            if (grph->adjacency_list[index1][degree] == (int)index2)
+                found = 1;
             }
-            *result = found;
-        }
+        *result = found;
     }
 
     if (err) *err = res;
@@ -411,16 +404,13 @@ ErrorCode graph_depth_first(const graph_t   *grph,
             if (visited_size < grph->count_vertex)
                 res = ERR_EDGE_INVALID_INDEX;
         }
+ 
+        // Обнуляем массив посещений (0 - не посещена)
+        for (size_t vert = 0; vert < grph->count_vertex; vert++)
 
-        if (res == OK) {
-
-            // Обнуляем массив посещений (0 - не посещена)
-            for (size_t vert = 0; vert < grph->count_vertex; vert++)
-                visited[vert] = 0;
-            
-            // Рекурсивный обход
-            depth_first_recursive(grph, start_index, visited);
-        }
+            visited[vert] = 0;
+        // Рекурсивный обход
+        depth_first_recursive(grph, start_index, visited);
     }
 
     if (err) *err = res;

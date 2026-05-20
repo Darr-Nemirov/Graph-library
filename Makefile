@@ -47,4 +47,9 @@ analyze:
 	cppcheck --enable=all -Iinclude --suppress=missingIncludeSystem --xml src/graph.c include/graph.h 2> reports/cppcheck.xml
 	cppcheck --enable=all -Iinclude --suppress=missingIncludeSystem src/graph.c include/graph.h
 
-.PHONY: all clean info test py-test analyze
+# Запуск санитайзера
+sanitize: CFLAGS += -fsanitize=address -fsanitize=undefined -g
+sanitize: LDFLAGS += -fsanitize=address -fsanitize=undefined
+sanitize: clean all test
+
+.PHONY: all clean info test py-test analyze sanitize
