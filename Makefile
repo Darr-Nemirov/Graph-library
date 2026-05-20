@@ -31,10 +31,14 @@ test: $(LIB)
 	$(CC) $(CFLAGS) -L. -Wl,-rpath,. tests/tests_graph.c -lgraph -o tests/test_graph
 	./tests/test_graph
 
+# Запуск Python-тестов
+py-test:
+	python3 tests/tests_graph.py
+
 # Показать, что будет собрано
 info:
 	@echo "Исходные файлы: $(SRC)"
 	@echo "Объектные файлы: $(OBJ)"
 	@echo "Библиотека: $(LIB)"
 
-.PHONY: all clean info test
+.PHONY: all clean info test py-test
